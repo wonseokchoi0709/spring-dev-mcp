@@ -24,7 +24,7 @@ public class NPlusOneDetector {
     }
     return queries.stream()
         .collect(Collectors.groupingBy(
-            CapturedSql::getKey,
+            CapturedSql::groupingKey,
             Collectors.counting()
         ))
         .entrySet().stream()

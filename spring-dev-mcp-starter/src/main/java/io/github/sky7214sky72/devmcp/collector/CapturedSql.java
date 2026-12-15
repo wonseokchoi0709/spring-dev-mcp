@@ -20,7 +20,7 @@ public record CapturedSql(
     this(sql, normalize(sql), callerLocation, transactionActive, readOnly, timestamp);
   }
 
-  public String getKey() {
+  public String groupingKey() {
     return normalizedSql + "@" + callerLocation;
   }
 }
