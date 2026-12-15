@@ -1,0 +1,3 @@
+rootProject.name = 'spring-dev-mcp'
+include 'spring-dev-mcp-starter'
+include 'sample-app'
