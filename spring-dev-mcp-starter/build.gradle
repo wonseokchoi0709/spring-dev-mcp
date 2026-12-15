@@ -16,12 +16,14 @@ dependencies {
     // 스타터 컴파일에 실제 필요한 최소 API만 선언 (Tomcat, Logback 등 불필요한 전이 의존성 제외)
     compileOnly 'org.springframework.boot:spring-boot-autoconfigure'
     compileOnly 'org.springframework:spring-webmvc'
+    compileOnly 'org.springframework:spring-tx'
     compileOnly 'jakarta.servlet:jakarta.servlet-api'
     compileOnly 'org.hibernate.orm:hibernate-core'
     annotationProcessor 'org.springframework.boot:spring-boot-configuration-processor'
 
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
     testImplementation 'org.springframework:spring-webmvc'
+    testImplementation 'org.springframework:spring-tx'
     testImplementation 'jakarta.servlet:jakarta.servlet-api'
     testImplementation 'org.hibernate.orm:hibernate-core'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'

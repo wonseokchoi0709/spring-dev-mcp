@@ -18,7 +18,7 @@ public class NPlusOneDetector {
    * . 그룹화 키를 단순 SQL 문자열이 아니라 normalizedSql + '@' + callerLocation 으로 잡아 서로 다른 메서드에서 같은 쿼리를 호출한 경우와 루프 내 N+1을 구분한다
    *  실행횟수가 threshold 3 이상인 항목만 executionCount 내림차순으로 정렬해서 반환한다.
    */
-  public List<SuspectedNPlusOne> detect(List<CapturedSql> queries, int threshold) {
+  public static List<SuspectedNPlusOne> detect(List<CapturedSql> queries, int threshold) {
     if (queries == null || queries.isEmpty()) {
       return List.of();
     }
