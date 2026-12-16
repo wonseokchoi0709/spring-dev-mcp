@@ -41,6 +41,8 @@ dependencies {
 
 기본값은 비활성화(`false`)이므로 로컬 설정 파일에서 명시적으로 활성화해야 동작합니다.
 
+> **주의:** `dev.mcp.enabled=true`는 `application-local.yml`에만 설정하세요. 공통 `application.yml`이나 `application-dev.yml`, `application-prod.yml`에는 설정하지 마세요. 운영 환경에서 환경변수 등으로 활성화하거나 `local` 프로필을 켜지 않도록 주의하세요.
+
 ```yaml
 dev:
   mcp:
