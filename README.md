@@ -64,7 +64,7 @@ dev:
       "args": [
         "-y",
         "mcp-remote",
-        "[http://127.0.0.1:8080/dev-mcp/mcp](http://127.0.0.1:8080/dev-mcp/mcp)"
+        "http://127.0.0.1:8080/dev-mcp/mcp"
       ]
     }
   }
@@ -77,7 +77,7 @@ dev:
 {
   "mcpServers": {
     "spring-dev-mcp": {
-      "httpUrl": "[http://127.0.0.1:8080/dev-mcp/mcp](http://127.0.0.1:8080/dev-mcp/mcp)"
+      "httpUrl": "http://127.0.0.1:8080/dev-mcp/mcp"
     }
   }
 }
@@ -85,16 +85,44 @@ dev:
 
 ---
 
-## 실전 질문 예시
+## 실전 사용 예시 (`sample-app` + Claude Desktop)
 
-API를 한 번 호출한 뒤 AI 클라이언트에서 아래와 같이 바로 질문할 수 있습니다.
+내장된 `sample-app`(`./gradlew :sample-app:bootRun`)을 실행하고 MCP 클라이언트를 연결한 뒤, 실제로 API를 호출하고 질문한 결과입니다.
 
-> "방금 호출한 API 중 N+1이 의심되는 트레이스를 상세 조회해 줘. 어떤 자바 파일 몇 번째 줄 때문에 쿼리가 반복됐는지 짚어주고, Fetch Join으로 개선한 코드까지
-> 작성해 줘."
+### 1. 샘플 API 호출
+
+먼저 주문 목록 API를 한 번 호출합니다. 응답은 정상적으로 내려오지만 내부적으로 주문 5건에 대한 지연 로딩(N+1)이 발생합니다.
+
+```bash
+curl http://localhost:8080/api/orders
+```
+
+![샘플 API 호출 결과](docs/images/01-sample-api-call.png)
+
+### 2. N+1 원인 줄 번호 추적 및 Fetch Join 개선 코드 제안
+
+> "방금 호출한 API 중 N+1이 의심되는 트레이스를 상세 조회해 줘. 어떤 자바 파일 몇 번째 줄 때문에 쿼리가 반복됐는지 짚어주고, Fetch Join으로 개선한 코드까지 작성해 줘."
+
+콘솔 SQL 로그를 복사해 붙여넣지 않아도, AI가 `OrderService.java:24`(주문 조회 1회)와 `OrderService.java:26`(`order_items` 반복 조회 5회)을 정확히 짚어내고 Fetch Join 개선 코드까지 제시합니다.
+
+![N+1 원인 추적 결과](docs/images/02-n-plus-one-analysis.png)
+![Fetch Join 개선 코드 제안](docs/images/03-n-plus-one-fix.png)
+
+### 3. `@Transactional` 밖(OSIV 구간) 지연 로딩 여부 점검
 
 > "최근 API 기록 20개를 확인해서 `@Transactional` 밖(OSIV 구간)에서 지연 로딩 쿼리가 실행된 API가 있는지 찾아줘."
 
+각 쿼리의 `transactionActive`와 `queriesOutsideTransactionCount`를 확인해 OSIV 구간 문제인지, 트랜잭션 내부의 순수 N+1 문제인지 구분해 줍니다.
+
+![트랜잭션 및 OSIV 구간 점검 결과](docs/images/04-osiv-transaction-check.png)
+
+### 4. 프로퍼티 최종 적용 출처 확인
+
 > "현재 `spring.datasource.url`과 `spring.jpa.open-in-view` 값이 어느 yml 파일에서 최종 적용됐는지 출처를 표로 정리해 줘."
+
+`PropertySources` 우선순위를 탐색해 최종 적용 값과 출처 파일·줄 번호(`application.yml (3:10)` 등), 덮어쓰기 후보 존재 여부를 한눈에 정리합니다.
+
+![프로퍼티 최종 출처 조회 결과](docs/images/05-property-origin.png)
 
 ---
 

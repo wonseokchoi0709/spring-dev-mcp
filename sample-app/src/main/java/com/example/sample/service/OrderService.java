@@ -1,11 +1,11 @@
-package com.example.sample;
+package com.example.sample.service;
 
 import com.example.sample.domain.Order;
 import com.example.sample.repository.OrderRepository;
 import jakarta.persistence.EntityManager;
+import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import java.util.List;
 
 @Service
 public class OrderService {
