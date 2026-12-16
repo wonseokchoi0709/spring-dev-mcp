@@ -8,11 +8,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RestController;
 
-@RestController
 public class McpJsonRpcController {
 
   private static final String JSONRPC_VERSION = "2.0";
@@ -40,8 +36,7 @@ public class McpJsonRpcController {
    * - POST /dev-mcp/mcp 로 들어오는 MCP JSON-RPC 2.0 요청을 메서드별로 분기 처리한다.
    * - initialize, notifications/initialized, ping, tools/list, tools/call 규격을 순수 Map 입출력으로 처리한다.
    */
-  @PostMapping("/dev-mcp/mcp")
-  public ResponseEntity<Map<String, Object>> handleRpc(@RequestBody Map<String, Object> request) {
+  public ResponseEntity<Map<String, Object>> handleRpc(Map<String, Object> request) {
     if (request == null) {
       return ResponseEntity.ok(errorResponse(null, ERROR_INVALID_REQUEST, "Invalid Request: body is required"));
     }

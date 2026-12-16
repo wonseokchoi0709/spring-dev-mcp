@@ -18,6 +18,8 @@ import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.boot.test.context.runner.WebApplicationContextRunner;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.core.Ordered;
+import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.RestController;
 
 class DevMcpAutoConfigurationTest {
 
@@ -31,6 +33,7 @@ class DevMcpAutoConfigurationTest {
       assertThat(context).doesNotHaveBean(SensitiveDataMasker.class);
       assertThat(context).doesNotHaveBean(DevMcpToolService.class);
       assertThat(context).doesNotHaveBean(McpJsonRpcController.class);
+      assertThat(context).doesNotHaveBean("devMcpRouterFunction");
       assertThat(context).doesNotHaveBean("devMcpLoopbackIpGuardFilter");
       assertThat(context).doesNotHaveBean("devMcpRequestTraceFilter");
       assertThat(context).doesNotHaveBean("devMcpStatementInspectorPostProcessor");
@@ -63,6 +66,9 @@ class DevMcpAutoConfigurationTest {
           assertThat(context).hasSingleBean(SensitiveDataMasker.class);
           assertThat(context).hasSingleBean(DevMcpToolService.class);
           assertThat(context).hasSingleBean(McpJsonRpcController.class);
+          assertThat(context).hasBean("devMcpRouterFunction");
+          assertThat(McpJsonRpcController.class.isAnnotationPresent(RestController.class)).isFalse();
+          assertThat(McpJsonRpcController.class.isAnnotationPresent(Controller.class)).isFalse();
           assertThat(context).hasBean("devMcpStatementInspectorPostProcessor");
 
           DevMcpProperties props = context.getBean(DevMcpProperties.class);

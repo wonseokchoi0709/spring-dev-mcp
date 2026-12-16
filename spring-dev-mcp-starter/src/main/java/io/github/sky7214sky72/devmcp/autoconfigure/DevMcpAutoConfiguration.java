@@ -23,6 +23,11 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.core.Ordered;
 import org.springframework.core.env.ConfigurableEnvironment;
 import org.springframework.core.env.Environment;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.servlet.function.RouterFunction;
+import org.springframework.web.servlet.function.RouterFunctions;
+import org.springframework.web.servlet.function.ServerResponse;
 
 @AutoConfiguration
 @ConditionalOnWebApplication(type = ConditionalOnWebApplication.Type.SERVLET)
@@ -65,12 +70,34 @@ public class DevMcpAutoConfiguration {
   }
 
   /**
-   * - POST /dev-mcp/mcp JSON-RPC 2.0 엔드포인트 컨트롤러를 빈으로 등록한다.
+   * - MCP JSON-RPC 2.0 요청 처리기를 빈으로 등록한다.
    */
   @Bean
   @ConditionalOnMissingBean
   public McpJsonRpcController mcpJsonRpcController(DevMcpToolService toolService) {
     return new McpJsonRpcController(toolService);
+  }
+
+  /**
+   * - POST /dev-mcp/mcp 라우팅을 @RestController 대신 함수형 RouterFunction 으로 등록한다.
+   * - 호스트 앱의 Swagger/OpenAPI 문서에 내부 디버깅 엔드포인트가 노출되지 않으며 ResponseBodyAdvice 간섭도 방지한다.
+   */
+  @Bean
+  @ConditionalOnMissingBean(name = "devMcpRouterFunction")
+  public RouterFunction<ServerResponse> devMcpRouterFunction(McpJsonRpcController controller) {
+    return RouterFunctions.route()
+        .POST("/dev-mcp/mcp", request -> {
+          @SuppressWarnings("unchecked")
+          Map<String, Object> body = request.body(Map.class);
+          ResponseEntity<Map<String, Object>> response = controller.handleRpc(body);
+          if (response.getBody() == null) {
+            return ServerResponse.status(response.getStatusCode()).build();
+          }
+          return ServerResponse.status(response.getStatusCode())
+              .contentType(MediaType.APPLICATION_JSON)
+              .body(response.getBody());
+        })
+        .build();
   }
 
   /**
