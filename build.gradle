@@ -1,5 +1,5 @@
 allprojects {
-    group = 'io.github.sky7214sky72'
+    group = 'io.github.wonseokchoi0709'
     version = '0.1.0'
 
     repositories {

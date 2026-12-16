@@ -1,8 +1,8 @@
 package com.example.sample;
 
-import io.github.sky7214sky72.devmcp.collector.CapturedSql;
-import io.github.sky7214sky72.devmcp.collector.RequestTraceContext;
-import io.github.sky7214sky72.devmcp.collector.SqlCaptureInspector;
+import io.github.wonseokchoi0709.devmcp.collector.CapturedSql;
+import io.github.wonseokchoi0709.devmcp.collector.RequestTraceContext;
+import io.github.wonseokchoi0709.devmcp.collector.SqlCaptureInspector;
 import org.hibernate.resource.jdbc.spi.StatementInspector;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -26,7 +26,7 @@ class SqlCaptureInspectorTest {
    */
   @Test
   void doesNotRecordWhenContextIsAbsent() {
-    SqlCaptureInspector inspector = new SqlCaptureInspector("io.github.sky7214sky72.devmcp", null);
+    SqlCaptureInspector inspector = new SqlCaptureInspector("io.github.wonseokchoi0709.devmcp", null);
 
     String result = inspector.inspect("select 1");
 
@@ -43,7 +43,7 @@ class SqlCaptureInspectorTest {
     TransactionSynchronizationManager.setActualTransactionActive(true);
     TransactionSynchronizationManager.setCurrentTransactionReadOnly(true);
 
-    // STARTER_PACKAGE_PREFIX("io.github.sky7214sky72.devmcp.")와 겹치지 않도록 테스트용 가상 패키지명 지정
+    // STARTER_PACKAGE_PREFIX("io.github.wonseokchoi0709.devmcp.")와 겹치지 않도록 테스트용 가상 패키지명 지정
     SqlCaptureInspector inspector = new SqlCaptureInspector("com.example.nonexistent", null);
 
     // 실제 호출 위치를 기록하기 위한 헬퍼 호출

@@ -12,6 +12,12 @@ tasks.withType(Javadoc).configureEach {
     options.addStringOption('Xdoclint:none', '-quiet')
 }
 
+tasks.withType(Jar).configureEach {
+    from(rootProject.file('LICENSE')) {
+        into 'META-INF'
+    }
+}
+
 dependencies {
     def bootPlatform = platform('org.springframework.boot:spring-boot-dependencies:4.1.3')
     compileOnly bootPlatform
@@ -55,7 +61,7 @@ mavenPublishing {
         p.name.set('spring-dev-mcp-starter')
         p.description.set('Zero-dependency local Spring Boot debugging MCP starter for SQL/N+1 tracing and property origin inspection')
         p.inceptionYear.set('2026')
-        p.url.set('https://github.com/sky7214sky72/spring-dev-mcp')
+        p.url.set('https://github.com/wonseokchoi0709/spring-dev-mcp')
 
         p.licenses { licenses ->
             licenses.license { license ->
@@ -66,15 +72,15 @@ mavenPublishing {
         }
         p.developers { developers ->
             developers.developer { developer ->
-                developer.id.set('sky7214sky72')
-                developer.name.set('sky7214sky72')
-                developer.url.set('https://github.com/sky7214sky72')
+                developer.id.set('wonseokchoi0709')
+                developer.name.set('wonseokchoi0709')
+                developer.url.set('https://github.com/wonseokchoi0709')
             }
         }
         p.scm { scm ->
-            scm.url.set('https://github.com/sky7214sky72/spring-dev-mcp')
-            scm.connection.set('scm:git:git://github.com/sky7214sky72/spring-dev-mcp.git')
-            scm.developerConnection.set('scm:git:ssh://git@github.com/sky7214sky72/spring-dev-mcp.git')
+            scm.url.set('https://github.com/wonseokchoi0709/spring-dev-mcp')
+            scm.connection.set('scm:git:git://github.com/wonseokchoi0709/spring-dev-mcp.git')
+            scm.developerConnection.set('scm:git:ssh://git@github.com/wonseokchoi0709/spring-dev-mcp.git')
         }
     }
 }

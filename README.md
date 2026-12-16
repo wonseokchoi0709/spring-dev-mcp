@@ -31,7 +31,7 @@ repositories {
 }
 
 dependencies {
-    developmentOnly 'io.github.sky7214sky72:spring-dev-mcp-starter:0.1.0'
+    developmentOnly 'io.github.wonseokchoi0709:spring-dev-mcp-starter:0.1.0'
 }
 ```
 
