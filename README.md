@@ -2,10 +2,7 @@
 
 [![Java](https://img.shields.io/badge/Java-17%2B-blue.svg)](https://openjdk.org/)
 [![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.x%20%7C%204.x-brightgreen.svg)](https://spring.io/projects/spring-boot)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-
-[//]: # ([![JitPack]&#40;https://jitpack.io/v/sky7214sky72/spring-dev-mcp.svg&#41;]&#40;https://jitpack.io/#sky7214sky72/spring-dev-mcp&#41;)
-
+[![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 
 로컬에서 실행 중인 Spring Boot 애플리케이션의 API별 SQL 실행 내역(N+1 의심 구간, 호출 자바 파일 및 줄 번호, 트랜잭션 활성 여부)과
 프로퍼티 최종 적용 출처를 Claude Desktop, Gemini CLI 같은 로컬 MCP 클라이언트가 직접 조회해 원인과 수정 코드를 제시할 수 있도록 연결하는 개발 전용 Spring Boot Starter입니다.
@@ -31,13 +28,14 @@
 ```groovy
 repositories {
     mavenCentral()
-    maven { url '[https://jitpack.io](https://jitpack.io)' }
 }
 
 dependencies {
-    developmentOnly 'com.github.sky7214sky72.spring-dev-mcp:spring-dev-mcp-starter:v0.1.0'
+    developmentOnly 'io.github.sky7214sky72:spring-dev-mcp-starter:0.1.0'
 }
 ```
+
+`developmentOnly`는 Spring Boot Gradle 플러그인을 적용한 애플리케이션에서 사용할 수 있습니다. 해당 구성이 없다면 `implementation`을 사용하세요.
 
 ### 2. 로컬 프로필 활성화 (`application-local.yml`)
 
@@ -143,15 +141,15 @@ API를 한 번 호출한 뒤 AI 클라이언트에서 아래와 같이 바로 �
 - [x] 코어 모델 및 `ThreadLocal` 기반 요청 컨텍스트 (`CapturedSql`, `CompletedTrace`, `RequestTraceContext`)
 - [x] 스레드 안전 고정 크기 링 버퍼 (`BoundedTraceRingBuffer`)
 - [x] 정규화 SQL + 호출 위치 조합 N+1 판별기 (`NPlusOneDetector`)
-- [ ] Hibernate `StatementInspector` 및 `StackWalker` 호출 위치 추적 (`SqlCaptureInspector`,
+- [x] Hibernate `StatementInspector` 및 `StackWalker` 호출 위치 추적 (`SqlCaptureInspector`,
   `RequestTraceFilter`)
-- [ ] 루프백 IP 가드 및 민감정보 마스킹 (`LoopbackIpGuard`, `SensitiveDataMasker`)
-- [ ] MCP JSON-RPC 2.0 컨트롤러 및 도구 4종 (`DevMcpToolService`, `McpJsonRpcController`)
-- [ ] 조건부 자동 설정 및 기존 `StatementInspector` 체이닝 (`DevMcpAutoConfiguration`, `DevMcpProperties`)
-- [ ] `sample-app` N+1 재현 예제 및 JitPack `v0.1.0` 첫 릴리즈
+- [x] 루프백 IP 가드 및 민감정보 마스킹 (`LoopbackIpGuard`, `SensitiveDataMasker`)
+- [x] MCP JSON-RPC 2.0 컨트롤러 및 도구 4종 (`DevMcpToolService`, `McpJsonRpcController`)
+- [x] 조건부 자동 설정 및 기존 `StatementInspector` 체이닝 (`DevMcpAutoConfiguration`, `DevMcpProperties`)
+- [x] `sample-app` N+1 재현 예제 및 Maven Central 첫 릴리즈
 
 ---
 
 ## 기여 및 라이선스
 
-버그 리포트, 기능 제안, Pull Request 모두 환영합니다. 본 프로젝트는 [MIT License](LICENSE)를 따릅니다.
+버그 리포트, 기능 제안, Pull Request 모두 환영합니다. 본 프로젝트는 [Apache License 2.0](LICENSE)을 따릅니다.

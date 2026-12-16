@@ -1,10 +1,15 @@
 plugins {
     id 'java-library'
-    id 'maven-publish'
+    id 'com.vanniktech.maven.publish' version '0.37.0'
 }
 
 tasks.withType(JavaCompile).configureEach {
     options.release = 17
+}
+
+tasks.withType(Javadoc).configureEach {
+    options.encoding = 'UTF-8'
+    options.addStringOption('Xdoclint:none', '-quiet')
 }
 
 dependencies {
@@ -32,6 +37,40 @@ dependencies {
     }
 }
 
-publishing.publications.register('mavenJava', MavenPublication) {
-    from components.java
+mavenPublishing {
+    publishToMavenCentral()
+    signAllPublications()
+
+    coordinates(
+            String.valueOf(project.group),
+            'spring-dev-mcp-starter',
+            String.valueOf(project.version)
+    )
+
+    pom { p ->
+        p.name.set('spring-dev-mcp-starter')
+        p.description.set('Zero-dependency local Spring Boot debugging MCP starter for SQL/N+1 tracing and property origin inspection')
+        p.inceptionYear.set('2026')
+        p.url.set('https://github.com/sky7214sky72/spring-dev-mcp')
+
+        p.licenses { licenses ->
+            licenses.license { license ->
+                license.name.set('The Apache License, Version 2.0')
+                license.url.set('https://www.apache.org/licenses/LICENSE-2.0.txt')
+                license.distribution.set('repo')
+            }
+        }
+        p.developers { developers ->
+            developers.developer { developer ->
+                developer.id.set('sky7214sky72')
+                developer.name.set('sky7214sky72')
+                developer.url.set('https://github.com/sky7214sky72')
+            }
+        }
+        p.scm { scm ->
+            scm.url.set('https://github.com/sky7214sky72/spring-dev-mcp')
+            scm.connection.set('scm:git:git://github.com/sky7214sky72/spring-dev-mcp.git')
+            scm.developerConnection.set('scm:git:ssh://git@github.com/sky7214sky72/spring-dev-mcp.git')
+        }
+    }
 }

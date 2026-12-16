@@ -11,7 +11,7 @@ class SensitiveDataMaskerTest {
   private final SensitiveDataMasker masker = new SensitiveDataMasker();
 
   /**
-   * - password, secret, key, token, credential 키워드가 대소문자 무관하게 포함된 키는 ****** 로 마스킹되는지 검증
+   * - password, secret, key, token, credential 키워드가 대소문자 무관하게 포함된 키는 길이와 짧은 SHA-256 핑거프린트로 마스킹되는지 검증
    */
   @ParameterizedTest
   @ValueSource(strings = {
@@ -23,7 +23,24 @@ class SensitiveDataMaskerTest {
   })
   void masksValuesForSensitiveKeys(String key) {
     assertThat(masker.isSensitiveKey(key)).isTrue();
-    assertThat(masker.mask(key, "super-sensitive-value")).isEqualTo(SensitiveDataMasker.MASKED_VALUE);
+    String masked = masker.mask(key, "super-sensitive-value");
+    assertThat(masked).matches("\\*\\*\\*\\*\\*\\* \\(len=21, sha256:[0-9a-f]{8}\\)");
+    assertThat(masked).doesNotContain("super-sensitive-value");
+  }
+
+  /**
+   * - 같은 민감 값은 같은 핑거프린트를, 다른 민감 값이나 빈 문자열은 구분 가능한 길이/핑거프린트를 생성하는지 검증
+   */
+  @Test
+  void producesDeterministicFingerprintForSensitiveValues() {
+    String first = masker.mask("app.jwt.secret", "same-secret");
+    String second = masker.mask("app.jwt.secret", "same-secret");
+    String different = masker.mask("app.jwt.secret", "other-secret");
+    String empty = masker.mask("app.jwt.secret", "");
+
+    assertThat(first).isEqualTo(second);
+    assertThat(first).isNotEqualTo(different);
+    assertThat(empty).startsWith("****** (len=0, sha256:");
   }
 
   /**

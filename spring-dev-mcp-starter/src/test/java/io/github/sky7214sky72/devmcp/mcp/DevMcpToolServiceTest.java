@@ -125,10 +125,19 @@ class DevMcpToolServiceTest {
 
     Map<String, Object> passwordResult = toolService.explainPropertyOrigin("spring.datasource.password");
     assertThat(passwordResult.get("masked")).isEqualTo(true);
-    assertThat(passwordResult.get("effectiveValue")).isEqualTo(SensitiveDataMasker.MASKED_VALUE);
+    String effectivePw = (String) passwordResult.get("effectiveValue");
+    assertThat(effectivePw).matches("\\*\\*\\*\\*\\*\\* \\(len=12, sha256:[0-9a-f]{8}\\)");
+    assertThat(effectivePw).doesNotContain("local-secret");
+
     List<Map<String, Object>> pwCandidates = (List<Map<String, Object>>) passwordResult.get("candidates");
-    assertThat(pwCandidates).allSatisfy(c ->
-        assertThat(c.get("value")).isEqualTo(SensitiveDataMasker.MASKED_VALUE));
+    assertThat(pwCandidates).hasSize(2);
+    assertThat((String) pwCandidates.get(0).get("value"))
+        .isEqualTo(effectivePw)
+        .doesNotContain("local-secret");
+    assertThat((String) pwCandidates.get(1).get("value"))
+        .matches("\\*\\*\\*\\*\\*\\* \\(len=11, sha256:[0-9a-f]{8}\\)")
+        .doesNotContain("base-secret")
+        .isNotEqualTo(effectivePw);
 
     Map<String, Object> urlResult = toolService.explainPropertyOrigin("spring.datasource.url");
     assertThat(urlResult.get("effectiveValue")).isEqualTo("jdbc:mysql://******/app");
