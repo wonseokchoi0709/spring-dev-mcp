@@ -114,8 +114,8 @@ API를 한 번 호출한 뒤 AI 클라이언트에서 아래와 같이 바로 �
 1. **Opt-In 화이트리스트 활성화**:
    `@ConditionalOnProperty(prefix = "dev.mcp", name = "enabled", havingValue = "true", matchIfMissing = false)`
    로 설정되어 `dev.mcp.enabled=true`가 없으면 관련 빈을 전혀 생성하지 않습니다.
-2. **루프백 IP 외 전면 차단**: `/dev-mcp/**` 엔드포인트는 `127.0.0.1` 및 `::1` 이외의 외부 IP 요청을 `403 Forbidden`으로 즉시
-   거부합니다.
+2. **루프백 IP 및 Origin 외 전면 차단**: `/dev-mcp/**` 엔드포인트는 `127.0.0.1` 및 `::1` 이외의 외부 IP 요청과 비-루프백 `Origin` 헤더를 `403 Forbidden`으로 즉시
+   거부합니다. Spring Security가 적용된 앱에서는 `/dev-mcp/**` 전용 최우선 `SecurityFilterChain`을 자동 등록해 호스트 앱의 인증 설정을 건드리지 않으면서도 동일한 루프백·Origin 검증을 유지합니다.
 3. **민감정보 자동 마스킹**: 프로퍼티 출처 조회 시 키 이름에 `password`, `secret`, `key`, `token`, `credential`이 포함된 값과
    `jdbc:` 연결 문자열의 호스트·계정 정보를 `******`로 마스킹합니다.
 4. **고정 메모리 상한**: 장시간 로컬 서버 구동 시에도 OOM이 발생하지 않도록 최근 요청 트레이스는 최대 50건, 단일 요청당 SQL 상세 기록은 최대 200건으로
@@ -132,6 +132,7 @@ API를 한 번 호출한 뒤 AI 클라이언트에서 아래와 같이 바로 �
 | `dev.mcp.max-traces`           | `50`    | 인메모리 링 버퍼에 보관할 최대 API 요청 수                     |
 | `dev.mcp.max-sql-per-trace`    | `200`   | 단일 API 요청당 상세 기록할 최대 SQL 개수                      |
 | `dev.mcp.n-plus-one-threshold` | `3`     | 동일 SQL + 동일 호출 지점 반복 시 N+1로 판별할 최소 실행 횟수  |
+| `dev.mcp.security-auto-permit` | `true`  | Spring Security 적용 시 `/dev-mcp/**` 전용 루프백 `SecurityFilterChain` 자동 등록 여부 |
 
 ---
 

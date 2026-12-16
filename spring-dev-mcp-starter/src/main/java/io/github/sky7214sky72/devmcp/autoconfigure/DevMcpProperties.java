@@ -30,6 +30,11 @@ public class DevMcpProperties {
    */
   private int nPlusOneThreshold = 3;
 
+  /**
+   * - Spring Security 가 적용된 앱에서 /dev-mcp/** 전용 루프백 SecurityFilterChain 을 자동 등록할지 여부 (기본값 true)
+   */
+  private boolean securityAutoPermit = true;
+
   public boolean isEnabled() {
     return enabled;
   }
@@ -68,5 +73,13 @@ public class DevMcpProperties {
 
   public void setNPlusOneThreshold(int nPlusOneThreshold) {
     this.nPlusOneThreshold = nPlusOneThreshold > 0 ? nPlusOneThreshold : 3;
+  }
+
+  public boolean isSecurityAutoPermit() {
+    return securityAutoPermit;
+  }
+
+  public void setSecurityAutoPermit(boolean securityAutoPermit) {
+    this.securityAutoPermit = securityAutoPermit;
   }
 }

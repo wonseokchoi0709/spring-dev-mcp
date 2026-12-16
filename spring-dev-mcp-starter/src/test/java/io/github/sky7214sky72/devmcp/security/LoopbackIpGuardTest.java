@@ -86,4 +86,54 @@ class LoopbackIpGuardTest {
     assertThat(chainCalled).isTrue();
     assertThat(response.getStatus()).isEqualTo(200);
   }
+
+  /**
+   * - 루프백 Origin 헤더가 포함된 로컬 브라우저 요청은 허용되는지 검증
+   */
+  @ParameterizedTest
+  @ValueSource(strings = {
+      "http://localhost:3000",
+      "https://localhost:8443",
+      "http://127.0.0.1:8080",
+      "http://[::1]:5173"
+  })
+  void allowsLoopbackOrigins(String origin) throws Exception {
+    MockHttpServletRequest request = new MockHttpServletRequest("POST", "/dev-mcp/mcp");
+    request.setRemoteAddr("127.0.0.1");
+    request.addHeader("Origin", origin);
+    MockHttpServletResponse response = new MockHttpServletResponse();
+    AtomicBoolean chainCalled = new AtomicBoolean(false);
+    FilterChain chain = (req, res) -> chainCalled.set(true);
+
+    guard.doFilter(request, response, chain);
+
+    assertThat(chainCalled).isTrue();
+    assertThat(response.getStatus()).isEqualTo(200);
+  }
+
+  /**
+   * - 루프백 IP 요청이라도 외부 Origin 헤더가 포함되면 브라우저 CSRF/DNS Rebinding 방어를 위해 403 으로 차단하는지 검증
+   */
+  @ParameterizedTest
+  @ValueSource(strings = {
+      "https://evil.example",
+      "http://localhost.evil.example",
+      "null",
+      "file:///etc/passwd",
+      "not a valid uri"
+  })
+  void blocksNonLoopbackOriginsEvenFromLoopbackIp(String origin) throws Exception {
+    MockHttpServletRequest request = new MockHttpServletRequest("POST", "/dev-mcp/mcp");
+    request.setRemoteAddr("127.0.0.1");
+    request.addHeader("Origin", origin);
+    MockHttpServletResponse response = new MockHttpServletResponse();
+    AtomicBoolean chainCalled = new AtomicBoolean(false);
+    FilterChain chain = (req, res) -> chainCalled.set(true);
+
+    guard.doFilter(request, response, chain);
+
+    assertThat(chainCalled).isFalse();
+    assertThat(response.getStatus()).isEqualTo(403);
+    assertThat(response.getContentAsString()).contains("non-loopback origin");
+  }
 }

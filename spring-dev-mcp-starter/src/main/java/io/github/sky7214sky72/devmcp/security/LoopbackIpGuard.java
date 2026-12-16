@@ -5,7 +5,9 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import java.net.URI;
 import java.nio.charset.StandardCharsets;
+import java.util.Locale;
 import java.util.Set;
 import org.jspecify.annotations.NonNull;
 import org.springframework.web.filter.OncePerRequestFilter;
@@ -17,6 +19,12 @@ public class LoopbackIpGuard extends OncePerRequestFilter {
       "127.0.0.1",
       "::1",
       "0:0:0:0:0:0:0:1"
+  );
+  private static final Set<String> ALLOWED_ORIGIN_HOSTS = Set.of(
+      "localhost",
+      "127.0.0.1",
+      "[::1]",
+      "::1"
   );
 
   /**
@@ -30,17 +38,19 @@ public class LoopbackIpGuard extends OncePerRequestFilter {
 
   /**
    * - X-Forwarded-For 등 프록시 헤더를 무시하고 request.getRemoteAddr() 만 검사한다.
-   * - 루프백 주소가 아니면 403 Forbidden 을 반환하고 필터 체인 진행을 즉시 중단한다.
+   * - 브라우저 기반 Cross-Site/DNS Rebinding 공격을 막기 위해 Origin 헤더가 있으면 루프백 출처만 허용한다.
+   * - 조건을 위반하면 403 Forbidden 을 반환하고 필터 체인 진행을 즉시 중단한다.
    */
   @Override
   protected void doFilterInternal(@NonNull HttpServletRequest request,
       @NonNull HttpServletResponse response,
       @NonNull FilterChain filterChain) throws ServletException, IOException {
     if (!isLoopbackAddress(request.getRemoteAddr())) {
-      response.setStatus(HttpServletResponse.SC_FORBIDDEN);
-      response.setCharacterEncoding(StandardCharsets.UTF_8.name());
-      response.setContentType("application/json");
-      response.getWriter().write("{\"error\":\"Forbidden: loopback access only\"}");
+      writeForbidden(response, "{\"error\":\"Forbidden: loopback access only\"}");
+      return;
+    }
+    if (!isAllowedOrigin(request.getHeader("Origin"))) {
+      writeForbidden(response, "{\"error\":\"Forbidden: non-loopback origin\"}");
       return;
     }
     filterChain.doFilter(request, response);
@@ -54,6 +64,38 @@ public class LoopbackIpGuard extends OncePerRequestFilter {
       return false;
     }
     return ALLOWED_LOOPBACK_ADDRESSES.contains(remoteAddr.trim());
+  }
+
+  /**
+   * - Origin 헤더가 없으면(CLI/Desktop MCP 클라이언트 등) 허용한다.
+   * - Origin 헤더가 존재하면 http/https 스킴의 루프백 호스트(localhost, 127.0.0.1, [::1])만 허용한다.
+   */
+  public boolean isAllowedOrigin(String origin) {
+    if (origin == null || origin.isBlank()) {
+      return true;
+    }
+    try {
+      URI uri = URI.create(origin.trim());
+      String scheme = uri.getScheme();
+      String host = uri.getHost();
+      if (scheme == null || host == null) {
+        return false;
+      }
+      String normalizedScheme = scheme.toLowerCase(Locale.ROOT);
+      if (!normalizedScheme.equals("http") && !normalizedScheme.equals("https")) {
+        return false;
+      }
+      return ALLOWED_ORIGIN_HOSTS.contains(host.toLowerCase(Locale.ROOT));
+    } catch (IllegalArgumentException e) {
+      return false;
+    }
+  }
+
+  private void writeForbidden(HttpServletResponse response, String body) throws IOException {
+    response.setStatus(HttpServletResponse.SC_FORBIDDEN);
+    response.setCharacterEncoding(StandardCharsets.UTF_8.name());
+    response.setContentType("application/json");
+    response.getWriter().write(body);
   }
 
   private String extractApplicationPath(HttpServletRequest request) {
